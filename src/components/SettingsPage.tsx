@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Cloud, Download, RefreshCw, RotateCcw, Trash2, Upload } from 'lucide-react';
+import { ArrowUpCircle, Cloud, Download, RefreshCw, RotateCcw, Trash2, Upload } from 'lucide-react';
+import type { UpdateCheckResult } from '../services/updateService';
 import {
   DEFAULT_MOODS,
   type AeroWallpaper,
@@ -24,6 +25,12 @@ interface SettingsPageProps {
   syncMessage: string;
   onSyncNow: () => void;
   onFullReset: () => void;
+  updateInfo: UpdateCheckResult | null;
+  checkingUpdate: boolean;
+  onCheckUpdate: () => void;
+  onOpenUpdate: () => void;
+  previewUpdateBtn: boolean;
+  onTogglePreviewUpdate: () => void;
 }
 
 const DISPLAY_MODES: { id: DisplayMode; label: string }[] = [
@@ -50,6 +57,12 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
   syncMessage,
   onSyncNow,
   onFullReset,
+  updateInfo,
+  checkingUpdate,
+  onCheckUpdate,
+  onOpenUpdate,
+  previewUpdateBtn,
+  onTogglePreviewUpdate,
 }) => {
   const [configText, setConfigText] = useState<string>(() =>
     settings.firebaseConfig ? JSON.stringify(settings.firebaseConfig, null, 2) : ''
@@ -419,6 +432,75 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
             </div>
           )}
         </div>
+      </section>
+
+      {/* App Version & GitHub Updates */}
+      <section className="aero-panel" style={{ padding: '16px 18px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
+          <div>
+            <h2 style={{ margin: 0, fontSize: 16 }}>Life Tracker Version &amp; Updates</h2>
+            <p className="muted-label" style={{ margin: '3px 0 0', fontSize: 12.5 }}>
+              Current version: <strong>v{__APP_VERSION__}</strong>
+              {__BUILD_COMMIT__ ? ` (${__BUILD_COMMIT__.slice(0, 7)})` : ''}
+              {' • '}
+              {checkingUpdate
+                ? 'Checking GitHub main...'
+                : updateInfo?.error
+                  ? `Could not check (${updateInfo.error})`
+                  : updateInfo?.hasUpdate
+                    ? `Update available on GitHub (v${updateInfo.latestVersion})`
+                    : 'Up to date with GitHub main'}
+            </p>
+            {updateInfo?.hasUpdate && updateInfo.latestCommitMessage && (
+              <p className="muted-label" style={{ margin: '3px 0 0', fontSize: 12 }}>
+                Latest change: {updateInfo.latestCommitMessage}
+              </p>
+            )}
+          </div>
+
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+            <button
+              type="button"
+              className="aero-btn"
+              disabled={checkingUpdate}
+              onMouseEnter={() => soundEngine.playHover()}
+              onClick={() => {
+                soundEngine.playClick();
+                onCheckUpdate();
+              }}
+            >
+              <RefreshCw size={14} />
+              <span>{checkingUpdate ? 'Checking...' : 'Check for Updates'}</span>
+            </button>
+
+            {(updateInfo?.hasUpdate || previewUpdateBtn) && (
+              <button
+                type="button"
+                className="aero-btn aero-btn-primary"
+                onMouseEnter={() => soundEngine.playHover()}
+                onClick={() => {
+                  soundEngine.playClick();
+                  onOpenUpdate();
+                }}
+              >
+                <ArrowUpCircle size={14} />
+                <span>Download Update</span>
+              </button>
+            )}
+          </div>
+        </div>
+
+        <label style={{ display: 'inline-flex', alignItems: 'center', gap: 7, fontSize: 12, cursor: 'pointer', opacity: 0.85 }}>
+          <input
+            type="checkbox"
+            checked={previewUpdateBtn}
+            onChange={() => {
+              soundEngine.playClick();
+              onTogglePreviewUpdate();
+            }}
+          />
+          <span>Preview "Update Available" button in bottom bar (normally hidden unless GitHub main has a new update)</span>
+        </label>
       </section>
     </div>
   );

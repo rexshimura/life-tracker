@@ -38,6 +38,11 @@ import {
   type TaskItem,
   type TrackItem,
 } from './types';
+import {
+  checkForGitHubUpdate,
+  openUpdateDownload,
+  type UpdateCheckResult,
+} from './services/updateService';
 import { soundEngine } from './utils/soundEngine';
 
 export function App() {
@@ -56,6 +61,20 @@ export function App() {
   );
   const [syncMessage, setSyncMessage] = useState<string>('Local offline storage active');
   const [pendingCount, setPendingCount] = useState<number>(() => getPendingCount());
+  const [updateInfo, setUpdateInfo] = useState<UpdateCheckResult | null>(null);
+  const [checkingUpdate, setCheckingUpdate] = useState<boolean>(false);
+  const [previewUpdateBtn, setPreviewUpdateBtn] = useState<boolean>(false);
+
+  const handleCheckUpdate = useCallback(async () => {
+    setCheckingUpdate(true);
+    const result = await checkForGitHubUpdate();
+    setUpdateInfo(result);
+    setCheckingUpdate(false);
+  }, []);
+
+  useEffect(() => {
+    handleCheckUpdate();
+  }, [handleCheckUpdate]);
 
   // Sync sound engine settings
   useEffect(() => {
@@ -231,6 +250,9 @@ export function App() {
       totalLogged={Object.keys(entries).length}
       sfxMuted={sfxMuted}
       onToggleMute={handleToggleMute}
+      appVersion={__APP_VERSION__}
+      hasUpdate={Boolean(updateInfo?.hasUpdate) || previewUpdateBtn}
+      onOpenUpdate={() => openUpdateDownload(updateInfo?.releaseUrl)}
     >
       {activeTab === 'grid' && (
         <YearGridPage
@@ -288,6 +310,12 @@ export function App() {
           syncMessage={syncMessage}
           onSyncNow={handleSyncNow}
           onFullReset={handleFullReset}
+          updateInfo={updateInfo}
+          checkingUpdate={checkingUpdate}
+          onCheckUpdate={handleCheckUpdate}
+          onOpenUpdate={() => openUpdateDownload(updateInfo?.releaseUrl)}
+          previewUpdateBtn={previewUpdateBtn}
+          onTogglePreviewUpdate={() => setPreviewUpdateBtn((v) => !v)}
         />
       )}
 

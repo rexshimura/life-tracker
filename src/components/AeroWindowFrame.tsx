@@ -12,6 +12,7 @@ import {
   X,
   Volume2,
   VolumeX,
+  ArrowUpCircle,
 } from 'lucide-react';
 import type { AeroWallpaper, DisplayMode, PageTab, SyncState } from '../types';
 import { soundEngine } from '../utils/soundEngine';
@@ -23,6 +24,7 @@ declare global {
       minimize: () => void;
       maximize: () => void;
       close: () => void;
+      openExternal?: (url: string) => void;
       onMaximizeChange: (cb: (isMax: boolean) => void) => () => void;
     };
   }
@@ -39,6 +41,9 @@ interface AeroWindowFrameProps {
   totalLogged: number;
   sfxMuted: boolean;
   onToggleMute: () => void;
+  appVersion: string;
+  hasUpdate: boolean;
+  onOpenUpdate: () => void;
   children: React.ReactNode;
 }
 
@@ -53,6 +58,9 @@ export const AeroWindowFrame: React.FC<AeroWindowFrameProps> = ({
   totalLogged,
   sfxMuted,
   onToggleMute,
+  appVersion,
+  hasUpdate,
+  onOpenUpdate,
   children,
 }) => {
   const [isMaximized, setIsMaximized] = useState(false);
@@ -163,7 +171,24 @@ export const AeroWindowFrame: React.FC<AeroWindowFrameProps> = ({
           )}
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+          {hasUpdate && (
+            <button
+              type="button"
+              className="aero-btn aero-btn-primary"
+              style={{ padding: '2px 10px', fontSize: 11.5 }}
+              title="A new update is available on GitHub"
+              onMouseEnter={() => soundEngine.playHover()}
+              onClick={() => {
+                soundEngine.playClick();
+                onOpenUpdate();
+              }}
+            >
+              <ArrowUpCircle size={13} />
+              <span>Update Available</span>
+            </button>
+          )}
+          <span style={{ opacity: 0.78, fontSize: 11.5, fontWeight: 600 }}>v{appVersion}</span>
           <span style={{ fontWeight: 600 }}>{totalLogged} days logged</span>
           <button
             type="button"
