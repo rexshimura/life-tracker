@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Life Tracker — Desktop Mood, OJT &amp; Goal Tracker</title>
+  <link rel="icon" type="image/png" href="./app-icon.png" />
+  <style>
+    :root {
+      --bg-deep: #071e36;
+      --bg-mid: #0e345a;
+      --accent: #29b6f6;
+      --accent-2: #00e5ff;
+      --glass: rgba(255, 255, 255, 0.12);
+      --glass-strong: rgba(255, 255, 255, 0.18);
+      --border: rgba(255, 255, 255, 0.28);
+      --text: #f4f9ff;
+      --muted: rgba(225, 240, 255, 0.78);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 15%, rgba(0, 229, 255, 0.22), transparent 38%),
+        radial-gradient(circle at 85% 20%, rgba(46, 204, 113, 0.18), transparent 35%),
+        radial-gradient(circle at 50% 85%, rgba(41, 182, 246, 0.2), transparent 45%),
+        linear-gradient(160deg, var(--bg-deep) 0%, var(--bg-mid) 52%, #0a2847 100%);
+      min-height: 100vh;
+      line-height: 1.55;
+    }
+
+    .container {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    /* Top Nav */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      background: rgba(7, 30, 54, 0.65);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 17px;
+      letter-spacing: -0.01em;
+    }
+
+    .brand img {
+      width: 32px;
+      height: 32px;
+      object-fit: contain;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      transition: color 0.18s ease;
+    }
+
+    .nav-links a:hover {
+      color: #ffffff;
+    }
+
+    /* Aero Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 999px;
+      font-size: 14.5px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(255,255,255,0.22), rgba(255,255,255,0.08));
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #4fc3f7 0%, #0288d1 100%);
+      border-color: rgba(179, 229, 252, 0.7);
+      box-shadow: 0 8px 24px rgba(2, 136, 209, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(180deg, #67d0ff 0%, #039be5 100%);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 64px 0 40px;
+      text-align: center;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #c7ecff;
+      margin-bottom: 18px;
+    }
+
+    .hero h1 {
+      margin: 0 auto 14px;
+      max-width: 760px;
+      font-size: clamp(32px, 5vw, 52px);
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+    }
+
+    .hero p {
+      margin: 0 auto 28px;
+      max-width: 640px;
+      font-size: 17px;
+      color: var(--muted);
+    }
+
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .hero-meta {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* Glass Panel */
+    .glass-panel {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
+
+    /* Sections */
+    section {
+      padding: 36px 0;
+    }
+
+    .section-title {
+      margin: 0 0 8px;
+      font-size: 26px;
+      letter-spacing: -0.015em;
+    }
+
+    .section-sub {
+      margin: 0 0 24px;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    /* Screenshots Grid */
+    .shots-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+      gap: 20px;
+    }
+
+    @media (max-width: 540px) {
+      .shots-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .shot-card {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      transition: transform 0.18s ease, border-color 0.18s ease;
+    }
+
+    .shot-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(129, 212, 250, 0.65);
+    }
+
+    .shot-card img {
+      width: 100%;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      display: block;
+      cursor: zoom-in;
+      background: #081e34;
+    }
+
+    .shot-info h3 {
+      margin: 0 0 4px;
+      font-size: 16.5px;
+    }
+
+    .shot-info p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    /* Features */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+    }
+
+    .feature-card {
+      padding: 18px;
+    }
+
+    .feature-card h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+    }
+
+    .feature-card p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    /* Download Box */
+    .download-box {
+      padding: 26px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    pre {
+      margin: 12px 0 0;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(4, 15, 28, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      overflow-x: auto;
+      font-size: 13px;
+      color: #bfe8ff;
+    }
+
+    footer {
+      padding: 28px 0 40px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: rgba(4, 12, 24, 0.85);
+      backdrop-filter: blur(8px);
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox img {
+      max-width: 95vw;
+      max-height: 90vh;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="#">
+        <img src="./app-icon.png" alt="Life Tracker" />
+        <span>Life Tracker</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#screenshots">Screenshots</a>
+        <a href="#features">Features</a>
+        <a href="#download">Download</a>
+        <a href="https://github.com/rexshimura/life-tracker" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-badge">Windows Desktop App • Offline-First + Optional Firebase Sync</div>
+      <h1>Track your days, moods, goals &amp; OJT hours in one Aero desktop app.</h1>
+      <p>
+        Life Tracker is a Frutiger Aero-styled personal tracker built with React and Electron.
+        Log daily moods, notes, spending, tasks, goals, and custom hour trackers like OJT Hours — stored locally on your PC.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="https://github.com/rexshimura/life-tracker/releases/latest" target="_blank" rel="noopener">
+          Download for Windows (.exe)
+        </a>
+        <a class="btn" href="#screenshots">See Screenshots</a>
+      </div>
+      <div class="hero-meta">
+        Windows 10 / 11 (x64) • Portable <code>.exe</code> &amp; Installer available on GitHub Releases
+      </div>
+    </section>
+
+    <section id="screenshots">
+      <h2 class="section-title">Screenshots</h2>
+      <p class="section-sub">Click any screenshot to view it full-size.</p>
+
+      <div class="shots-grid">
+        <article class="glass-panel shot-card">
+          <img src="./screenshots/life-grid.png" alt="Life Grid calendar view" />
+          <div class="shot-info">
+            <h3>Life Grid</h3>
+            <p>Color-coded mood calendar across Week, Month, Season, and Year views with daily notes, moments, spending, and people logged.</p>
+          </div>
+        </article>
+
+        <article class="glass-panel shot-card">
+          <img src="./screenshots/track-ojt.png" alt="Track tab with OJT Hours tracker" />
+          <div class="shot-info">
+            <h3>Track (OJT Hour Tracker)</h3>
+            <p>Create custom trackers like OJT Hours with total required hours, daily pace, expected days, start date, schedule projection, and session logs.</p>
+          </div>
+        </article>
+
+        <article class="glass-panel shot-card">
+          <img src="./screenshots/goals.png" alt="Goals and milestones page" />
+          <div class="shot-info">
+            <h3>Goals &amp; Milestones</h3>
+            <p>Organize goals by category with progress counters, reminder notes, and step-by-step checklists.</p>
+          </div>
+        </article>
+
+        <article class="glass-panel shot-card">
+          <img src="./screenshots/dashboard.png" alt="Dashboard analytics view" />
+          <div class="shot-info">
+            <h3>Dashboard Analytics</h3>
+            <p>View streaks, top moods, mood breakdowns, monthly activity, recent notes, and spending highlights at a glance.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="features">
+      <h2 class="section-title">Built for Daily Consistency</h2>
+      <p class="section-sub">Everything saves locally on your machine, with optional Firebase Firestore sync.</p>
+
+      <div class="features-grid">
+        <div class="glass-panel feature-card">
+          <h3>OJT &amp; Custom Trackers</h3>
+          <p>Set total hours needed, hours per day, expected days, and start date with Mon–Fri schedule estimation.</p>
+        </div>
+        <div class="glass-panel feature-card">
+          <h3>100% Offline-First</h3>
+          <p>Your entries, tasks, goals, and OJT logs are stored locally and persist across app updates.</p>
+        </div>
+        <div class="glass-panel feature-card">
+          <h3>Optional Cloud Sync</h3>
+          <p>Connect your own Firebase Web config in Settings to sync across devices whenever you're online.</p>
+        </div>
+        <div class="glass-panel feature-card">
+          <h3>Aero Themes &amp; SFX</h3>
+          <p>Choose wallpapers, Light/Default/Dark glass modes, and optional subtle hover/click sound effects.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="download">
+      <div class="glass-panel download-box">
+        <div style="flex: 1; min-width: 260px;">
+          <h2 class="section-title" style="margin-bottom: 6px;">Download Life Tracker</h2>
+          <p class="section-sub" style="margin-bottom: 0;">
+            Grab the latest Windows <code>.exe</code> from GitHub Releases, or build it yourself from source.
+          </p>
+          <pre>git clone https://github.com/rexshimura/life-tracker.git
+cd life-tracker
+npm install
+npm run pack:exe</pre>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <a class="btn btn-primary" href="https://github.com/rexshimura/life-tracker/releases/latest" target="_blank" rel="noopener">
+            Download Latest .exe
+          </a>
+          <a class="btn" href="https://github.com/rexshimura/life-tracker" target="_blank" rel="noopener">
+            Source on GitHub
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      Life Tracker • Built with React, Vite &amp; Electron
+    </div>
+  </footer>
+
+  <div class="lightbox" id="lightbox" onclick="this.classList.remove('open')">
+    <img id="lightbox-img" src="" alt="Screenshot preview" />
+  </div>
+
+  <script>
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightbox-img');
+    document.querySelectorAll('.shot-card img').forEach((img) => {
+      img.addEventListener('click', () => {
+        lightboxImg.src = img.src;
+        lightbox.classList.add('open');
+      });
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') lightbox.classList.remove('open');
+    });
+  </script>
+</body>
+</html>

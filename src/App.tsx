@@ -1,0 +1,310 @@
+import { useCallback, useEffect, useState } from 'react';
+import { AeroWindowFrame } from './components/AeroWindowFrame';
+import { DashboardPage } from './components/DashboardPage';
+import { DayEditorModal } from './components/DayEditorModal';
+import { GoalsPage } from './components/GoalsPage';
+import { SettingsPage } from './components/SettingsPage';
+import { TasksPage } from './components/TasksPage';
+import { TrackPage } from './components/TrackPage';
+import { YearGridPage } from './components/YearGridPage';
+import {
+  clearAllLocalData,
+  firebaseSync,
+  getPendingCount,
+  loadLocalEntries,
+  loadLocalGoals,
+  loadLocalMoods,
+  loadLocalSettings,
+  loadLocalTasks,
+  loadLocalTrackers,
+  saveLocalEntries,
+  saveLocalGoals,
+  saveLocalMoods,
+  saveLocalSettings,
+  saveLocalTasks,
+  saveLocalTrackers,
+} from './services/storageService';
+import {
+  DEFAULT_GOALS,
+  DEFAULT_MOODS,
+  DEFAULT_SETTINGS,
+  DEFAULT_TRACKERS,
+  type AppSettings,
+  type DayEntry,
+  type GoalItem,
+  type MoodDefinition,
+  type PageTab,
+  type SyncState,
+  type TaskItem,
+  type TrackItem,
+} from './types';
+import { soundEngine } from './utils/soundEngine';
+
+export function App() {
+  const [activeTab, setActiveTab] = useState<PageTab>('grid');
+  const [year, setYear] = useState<number>(() => new Date().getFullYear());
+  const [entries, setEntries] = useState<Record<string, DayEntry>>(() => loadLocalEntries());
+  const [moods, setMoods] = useState<MoodDefinition[]>(() => loadLocalMoods());
+  const [tasks, setTasks] = useState<TaskItem[]>(() => loadLocalTasks());
+  const [goals, setGoals] = useState<GoalItem[]>(() => loadLocalGoals());
+  const [trackers, setTrackers] = useState<TrackItem[]>(() => loadLocalTrackers());
+  const [settings, setSettings] = useState<AppSettings>(() => loadLocalSettings());
+
+  const [editingDateKey, setEditingDateKey] = useState<string | null>(null);
+  const [syncState, setSyncState] = useState<SyncState>(() =>
+    navigator.onLine ? 'local-only' : 'offline'
+  );
+  const [syncMessage, setSyncMessage] = useState<string>('Local offline storage active');
+  const [pendingCount, setPendingCount] = useState<number>(() => getPendingCount());
+
+  // Sync sound engine settings
+  useEffect(() => {
+    soundEngine.hoverEnabled = settings.hoverSfx;
+    soundEngine.clickEnabled = settings.clickSfx;
+    soundEngine.volume = settings.sfxVolume;
+  }, [settings.hoverSfx, settings.clickSfx, settings.sfxVolume]);
+
+  // Connect to Firebase when config or syncKey changes
+  const connectFirebase = useCallback(async () => {
+    await firebaseSync.connect(
+      settings.firebaseConfig,
+      settings.syncKey,
+      (mergedEntries) => {
+        setEntries(mergedEntries);
+        setPendingCount(getPendingCount());
+      },
+      (remoteMoods) => {
+        setMoods(remoteMoods);
+      },
+      (state, message) => {
+        setSyncState(state);
+        if (message) setSyncMessage(message);
+        setPendingCount(getPendingCount());
+      }
+    );
+  }, [settings.firebaseConfig, settings.syncKey]);
+
+  useEffect(() => {
+    connectFirebase();
+  }, [connectFirebase]);
+
+  // Auto-flush offline queue when internet returns
+  useEffect(() => {
+    const handleOnline = async () => {
+      if (!firebaseSync.isConfigured()) {
+        setSyncState('local-only');
+        setSyncMessage('Local offline storage active');
+        return;
+      }
+      setSyncState('syncing');
+      setSyncMessage('Back online — syncing...');
+      await firebaseSync.flushPending();
+      setPendingCount(getPendingCount());
+      setSyncState('synced');
+      setSyncMessage('Synced with Firebase');
+    };
+
+    const handleOffline = () => {
+      setSyncState('offline');
+      setSyncMessage('Offline — changes saved locally');
+    };
+
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, []);
+
+  const handleSaveDay = async (entry: DayEntry) => {
+    const next = { ...entries, [entry.date]: entry };
+    setEntries(next);
+    saveLocalEntries(next);
+
+    await firebaseSync.upsertEntry(entry);
+    setPendingCount(getPendingCount());
+  };
+
+  const handleClearDay = async (dateKey: string) => {
+    const next = { ...entries };
+    delete next[dateKey];
+    setEntries(next);
+    saveLocalEntries(next);
+
+    await firebaseSync.deleteEntry(dateKey);
+    setPendingCount(getPendingCount());
+  };
+
+  const handleUpdateMoods = async (nextMoods: MoodDefinition[]) => {
+    setMoods(nextMoods);
+    saveLocalMoods(nextMoods);
+    await firebaseSync.saveMoods(nextMoods);
+  };
+
+  const handleUpdateTasks = async (nextTasks: TaskItem[]) => {
+    setTasks(nextTasks);
+    saveLocalTasks(nextTasks);
+    await firebaseSync.saveTasks(nextTasks);
+  };
+
+  const handleUpdateGoals = async (nextGoals: GoalItem[]) => {
+    setGoals(nextGoals);
+    saveLocalGoals(nextGoals);
+    await firebaseSync.saveGoals(nextGoals);
+  };
+
+  const handleUpdateTrackers = async (nextTrackers: TrackItem[]) => {
+    setTrackers(nextTrackers);
+    saveLocalTrackers(nextTrackers);
+    await firebaseSync.saveTrackers(nextTrackers);
+  };
+
+  const handleUpdateSettings = (nextSettings: AppSettings) => {
+    setSettings(nextSettings);
+    saveLocalSettings(nextSettings);
+  };
+
+  const handleImportEntries = async (imported: Record<string, DayEntry>) => {
+    const merged = { ...entries, ...imported };
+    setEntries(merged);
+    saveLocalEntries(merged);
+    for (const entry of Object.values(imported)) {
+      await firebaseSync.upsertEntry(entry);
+    }
+    setPendingCount(getPendingCount());
+  };
+
+  const handleSyncNow = async () => {
+    if (!firebaseSync.isConfigured()) {
+      setSyncState('local-only');
+      setSyncMessage('Add Firebase config in Settings to sync');
+      return;
+    }
+    if (!navigator.onLine) {
+      setSyncState('offline');
+      setSyncMessage('No internet — saved locally');
+      return;
+    }
+    setSyncState('syncing');
+    setSyncMessage('Syncing...');
+    await firebaseSync.flushPending();
+    setPendingCount(getPendingCount());
+    setSyncState('synced');
+    setSyncMessage('Synced with Firebase');
+  };
+
+  const handleFullReset = async () => {
+    soundEngine.playClear();
+    await firebaseSync.disconnect();
+    clearAllLocalData();
+    setEntries({});
+    setMoods(DEFAULT_MOODS);
+    setTasks([]);
+    setGoals(DEFAULT_GOALS);
+    setTrackers(DEFAULT_TRACKERS);
+    setSettings(DEFAULT_SETTINGS);
+    setPendingCount(0);
+    setSyncState(navigator.onLine ? 'local-only' : 'offline');
+    setSyncMessage('Local offline storage active');
+  };
+
+  const sfxMuted = !settings.hoverSfx && !settings.clickSfx;
+  const handleToggleMute = () => {
+    const nextMuted = !sfxMuted;
+    handleUpdateSettings({
+      ...settings,
+      hoverSfx: !nextMuted,
+      clickSfx: !nextMuted,
+    });
+  };
+
+  return (
+    <AeroWindowFrame
+      activeTab={activeTab}
+      onTabChange={setActiveTab}
+      displayMode={settings.displayMode}
+      wallpaper={settings.wallpaper}
+      syncState={syncState}
+      syncMessage={syncMessage}
+      pendingCount={pendingCount}
+      totalLogged={Object.keys(entries).length}
+      sfxMuted={sfxMuted}
+      onToggleMute={handleToggleMute}
+    >
+      {activeTab === 'grid' && (
+        <YearGridPage
+          year={year}
+          onYearChange={setYear}
+          entries={entries}
+          moods={moods}
+          showNumbers={settings.showGridNumbers}
+          onToggleNumbers={() =>
+            handleUpdateSettings({ ...settings, showGridNumbers: !settings.showGridNumbers })
+          }
+          onSelectDay={setEditingDateKey}
+        />
+      )}
+
+      {activeTab === 'tasks' && (
+        <TasksPage
+          tasks={tasks}
+          onUpdateTasks={handleUpdateTasks}
+        />
+      )}
+
+      {activeTab === 'track' && (
+        <TrackPage
+          trackers={trackers}
+          onUpdateTrackers={handleUpdateTrackers}
+        />
+      )}
+
+      {activeTab === 'goals' && (
+        <GoalsPage
+          goals={goals}
+          onUpdateGoals={handleUpdateGoals}
+        />
+      )}
+
+      {activeTab === 'dashboard' && (
+        <DashboardPage
+          year={year}
+          entries={entries}
+          moods={moods}
+          onSelectDay={setEditingDateKey}
+        />
+      )}
+
+      {activeTab === 'settings' && (
+        <SettingsPage
+          settings={settings}
+          onUpdateSettings={handleUpdateSettings}
+          moods={moods}
+          onUpdateMoods={handleUpdateMoods}
+          entries={entries}
+          onImportEntries={handleImportEntries}
+          syncState={syncState}
+          syncMessage={syncMessage}
+          onSyncNow={handleSyncNow}
+          onFullReset={handleFullReset}
+        />
+      )}
+
+      {editingDateKey && (
+        <DayEditorModal
+          dateKey={editingDateKey}
+          entry={entries[editingDateKey]}
+          entries={entries}
+          moods={moods}
+          displayMode={settings.displayMode}
+          onSave={handleSaveDay}
+          onClear={handleClearDay}
+          onClose={() => setEditingDateKey(null)}
+        />
+      )}
+    </AeroWindowFrame>
+  );
+}
+
+export default App;
