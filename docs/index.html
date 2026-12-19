@@ -301,6 +301,28 @@
     }
 
     /* Full-bleed Sharp Screenshots Grid */
+    .shot-group {
+      margin-top: 30px;
+    }
+
+    .shot-group:first-of-type {
+      margin-top: 10px;
+    }
+
+    .shot-group.hidden {
+      display: none;
+    }
+
+    .shot-group-title {
+      margin: 0 0 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 16px;
+      font-weight: 700;
+      color: #bae6fd;
+      letter-spacing: -0.01em;
+    }
+
     .shots-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(480px, 1fr));
@@ -509,49 +531,74 @@
         </div>
 
         <div class="filter-pills">
-          <button type="button" class="pill-btn active" data-filter="all">All (12)</button>
+          <button type="button" class="pill-btn active" data-filter="all">All (13)</button>
           <button type="button" class="pill-btn" data-filter="grid">Life Grid Views (4)</button>
           <button type="button" class="pill-btn" data-filter="themes">Themes (3)</button>
-          <button type="button" class="pill-btn" data-filter="modals">Popups &amp; Tabs (6)</button>
+          <button type="button" class="pill-btn" data-filter="tabs">Track, Goals &amp; Dashboard (3)</button>
+          <button type="button" class="pill-btn" data-filter="modals">Day Editor Popups (3)</button>
         </div>
       </div>
 
-      <div class="shots-grid">
-        <div class="shot-card" data-category="grid themes">
-          <img src="./screenshots/life-grid.png?v=2" alt="Life Grid Month view in Default Aero theme" data-caption="Life Grid — Month View (Default Aero Theme)" />
+      <div class="shot-group">
+        <h3 class="shot-group-title">Life Grid Views — Week, Month, Season &amp; Year</h3>
+        <div class="shots-grid">
+          <div class="shot-card" data-category="grid">
+            <img src="./screenshots/life-grid-week.png" alt="Life Grid Week view with mock data" data-caption="Life Grid — Week View" />
+          </div>
+          <div class="shot-card" data-category="grid">
+            <img src="./screenshots/life-grid.png?v=2" alt="Life Grid Month view with mock data" data-caption="Life Grid — Month View" />
+          </div>
+          <div class="shot-card" data-category="grid">
+            <img src="./screenshots/life-grid-season.png" alt="Life Grid Season view with mock data" data-caption="Life Grid — Season View" />
+          </div>
+          <div class="shot-card" data-category="grid">
+            <img src="./screenshots/life-grid-year.png" alt="Life Grid Year view with mock data" data-caption="Life Grid — Year View" />
+          </div>
         </div>
-        <div class="shot-card" data-category="grid">
-          <img src="./screenshots/life-grid-week.png" alt="Life Grid Week view with mock data" data-caption="Life Grid — Week View" />
+      </div>
+
+      <div class="shot-group">
+        <h3 class="shot-group-title">Display Themes — Default Aero, Light &amp; Dark</h3>
+        <div class="shots-grid">
+          <div class="shot-card" data-category="themes">
+            <img src="./screenshots/life-grid.png?v=2" alt="Life Tracker Default Aero theme" data-caption="Default Aero Theme" />
+          </div>
+          <div class="shot-card" data-category="themes">
+            <img src="./screenshots/theme-light.png" alt="Life Tracker Light theme" data-caption="Light Theme" />
+          </div>
+          <div class="shot-card" data-category="themes">
+            <img src="./screenshots/theme-dark.png" alt="Life Tracker Dark theme" data-caption="Dark Theme" />
+          </div>
         </div>
-        <div class="shot-card" data-category="grid">
-          <img src="./screenshots/life-grid-season.png" alt="Life Grid Season view with mock data" data-caption="Life Grid — Season View" />
+      </div>
+
+      <div class="shot-group">
+        <h3 class="shot-group-title">Track, Goals &amp; Dashboard Analytics</h3>
+        <div class="shots-grid">
+          <div class="shot-card" data-category="tabs">
+            <img src="./screenshots/dashboard.png" alt="Dashboard analytics view with mock data" data-caption="Dashboard Analytics" />
+          </div>
+          <div class="shot-card" data-category="tabs">
+            <img src="./screenshots/track-ojt.png" alt="Track tab with custom hour tracker" data-caption="Track — Custom Hour &amp; Goal Trackers" />
+          </div>
+          <div class="shot-card" data-category="tabs">
+            <img src="./screenshots/goals.png" alt="Goals and milestones page" data-caption="Goals &amp; Milestones" />
+          </div>
         </div>
-        <div class="shot-card" data-category="grid">
-          <img src="./screenshots/life-grid-year.png" alt="Life Grid Year view with mock data" data-caption="Life Grid — Year View" />
-        </div>
-        <div class="shot-card" data-category="themes">
-          <img src="./screenshots/theme-light.png" alt="Life Tracker Light theme" data-caption="Light Theme" />
-        </div>
-        <div class="shot-card" data-category="themes">
-          <img src="./screenshots/theme-dark.png" alt="Life Tracker Dark theme" data-caption="Dark Theme" />
-        </div>
-        <div class="shot-card" data-category="modals">
-          <img src="./screenshots/dashboard.png" alt="Dashboard analytics view with mock data" data-caption="Dashboard Analytics" />
-        </div>
-        <div class="shot-card" data-category="modals">
-          <img src="./screenshots/track-ojt.png" alt="Track tab with custom hour tracker" data-caption="Track — Custom Hour &amp; Goal Trackers" />
-        </div>
-        <div class="shot-card" data-category="modals">
-          <img src="./screenshots/day-editor-main.png" alt="Logging Today Day Editor modal" data-caption="Logging Today — Day Editor Modal" />
-        </div>
-        <div class="shot-card" data-category="modals">
-          <img src="./screenshots/day-editor-feelings.png" alt="Specific Emotions modal popup" data-caption="Specific Emotions Popup" />
-        </div>
-        <div class="shot-card" data-category="modals">
-          <img src="./screenshots/modal-moments.png" alt="Moments and Highlights modal popup" data-caption="Moments &amp; Highlights Popup" />
-        </div>
-        <div class="shot-card" data-category="modals">
-          <img src="./screenshots/goals.png" alt="Goals and milestones page" data-caption="Goals &amp; Milestones" />
+      </div>
+
+      <div class="shot-group">
+        <h3 class="shot-group-title">Day Editor &amp; Logging Popups</h3>
+        <div class="shots-grid">
+          <div class="shot-card" data-category="modals">
+            <img src="./screenshots/day-editor-main.png" alt="Logging Today Day Editor modal" data-caption="Logging Today — Day Editor Modal" />
+          </div>
+          <div class="shot-card" data-category="modals">
+            <img src="./screenshots/day-editor-feelings.png" alt="Specific Emotions modal popup" data-caption="Specific Emotions Popup" />
+          </div>
+          <div class="shot-card" data-category="modals">
+            <img src="./screenshots/modal-moments.png" alt="Moments and Highlights modal popup" data-caption="Moments &amp; Highlights Popup" />
+          </div>
         </div>
       </div>
     </section>
@@ -643,6 +690,7 @@ npm run pack:exe</pre>
     // Filter gallery
     const filterButtons = document.querySelectorAll('.pill-btn[data-filter]');
     const shotCards = document.querySelectorAll('.shot-card');
+    const shotGroups = document.querySelectorAll('.shot-group');
 
     filterButtons.forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -653,6 +701,10 @@ npm run pack:exe</pre>
           const cats = (card.getAttribute('data-category') || '').split(' ');
           const match = filter === 'all' || cats.includes(filter);
           card.classList.toggle('hidden', !match);
+        });
+        shotGroups.forEach((group) => {
+          const hasVisible = group.querySelector('.shot-card:not(.hidden)') !== null;
+          group.classList.toggle('hidden', !hasVisible);
         });
       });
     });
