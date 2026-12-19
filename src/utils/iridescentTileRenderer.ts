@@ -11,18 +11,25 @@ precision highp float;
 uniform vec3 uColors[4];
 uniform int uCount;
 uniform float uSeed;
+uniform float uAngle;
+uniform float uFreq;
 in vec2 vUv;
 out vec4 outColor;
 
 void main() {
-  vec2 uv = (vUv - 0.5) * 2.1;
-  float d = -uSeed * 0.5;
-  float a = 0.0;
+  vec2 centered = vUv - 0.5;
+  float ca = cos(uAngle);
+  float sa = sin(uAngle);
+  vec2 rotated = vec2(centered.x * ca - centered.y * sa, centered.x * sa + centered.y * ca);
+  vec2 uv = rotated * uFreq;
+
+  float d = -uSeed * 0.7;
+  float a = uSeed * 0.35;
   for (int i = 0; i < 6; i++) {
     a += cos(float(i) - d - a * uv.x);
     d += sin(uv.y * float(i) + a);
   }
-  d += uSeed * 0.4;
+  d += uSeed * 0.5;
 
   float t = clamp(0.5 + 0.5 * sin(uv.x * 1.4 + d * 0.85 + cos(a * 0.9)), 0.0, 1.0);
   float w = clamp(0.5 + 0.5 * cos(uv.y * 1.6 + a * 0.9 - sin(d * 0.7)), 0.0, 1.0);
@@ -66,6 +73,8 @@ interface SharedRenderer {
   uColorsLoc: WebGLUniformLocation | null;
   uCountLoc: WebGLUniformLocation | null;
   uSeedLoc: WebGLUniformLocation | null;
+  uAngleLoc: WebGLUniformLocation | null;
+  uFreqLoc: WebGLUniformLocation | null;
 }
 
 let shared: SharedRenderer | null | undefined;
@@ -133,6 +142,8 @@ function getSharedRenderer(): SharedRenderer | null {
       uColorsLoc: gl.getUniformLocation(program, 'uColors'),
       uCountLoc: gl.getUniformLocation(program, 'uCount'),
       uSeedLoc: gl.getUniformLocation(program, 'uSeed'),
+      uAngleLoc: gl.getUniformLocation(program, 'uAngle'),
+      uFreqLoc: gl.getUniformLocation(program, 'uFreq'),
     };
     return shared;
   } catch {
@@ -160,20 +171,33 @@ function makeMonochromeTriad(rgb: [number, number, number]): [[number, number, n
   return [light, rgb, deep];
 }
 
+function hashString(str: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
 /**
  * Renders a cached WebGL2 iridescent swirl texture for 1 (monochromatic) or 2+ mixed mood colors
  * using a single shared offscreen WebGL2 context (zero per-tile GPU overhead).
  */
-export function getIridescentMixBackground(colors: string[]): string | null {
+export function getIridescentMixBackground(
+  colors: string[],
+  variationKey?: string
+): string | null {
   if (colors.length === 0) return null;
-  const key = colors.join('|');
+  const variant = variationKey ? hashString(variationKey) % 24 : 0;
+  const key = `${colors.join('|')}#${variant}`;
   const cached = textureCache.get(key);
   if (cached) return cached;
 
   const r = getSharedRenderer();
   if (!r) return null;
 
-  const { canvas, gl, program, uColorsLoc, uCountLoc, uSeedLoc } = r;
+  const { canvas, gl, program, uColorsLoc, uCountLoc, uSeedLoc, uAngleLoc, uFreqLoc } = r;
   gl.useProgram(program);
   gl.viewport(0, 0, canvas.width, canvas.height);
 
@@ -199,12 +223,16 @@ export function getIridescentMixBackground(colors: string[]): string | null {
     }
   }
 
-  const seed =
-    (key.split('').reduce((acc, ch, i) => acc + ch.charCodeAt(0) * (i + 1), 13) % 100) / 10;
+  const h = hashString(key);
+  const seed = (h % 1000) / 100;
+  const angle = ((h >> 4) % 360) * (Math.PI / 180);
+  const freq = 1.75 + (((h >> 12) % 100) / 100) * 0.95;
 
   if (uColorsLoc) gl.uniform3fv(uColorsLoc, flat);
   if (uCountLoc) gl.uniform1i(uCountLoc, activeCount);
   if (uSeedLoc) gl.uniform1f(uSeedLoc, seed);
+  if (uAngleLoc) gl.uniform1f(uAngleLoc, angle);
+  if (uFreqLoc) gl.uniform1f(uFreqLoc, freq);
 
   gl.drawArrays(gl.TRIANGLES, 0, 6);
 

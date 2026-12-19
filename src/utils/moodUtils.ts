@@ -14,12 +14,15 @@ export function getEntryMoodIds(entry?: DayEntry): string[] {
  * - Single mood: tonal depth tailored to each emotion's signature flow animation (`flow-<id>`).
  * - Multiple moods: seamless looped multi-color liquid blend (`.liquid-mix`).
  */
-export function getMixedMoodBackground(moods: MoodDefinition[]): string | undefined {
+export function getMixedMoodBackground(
+  moods: MoodDefinition[],
+  variationKey?: string
+): string | undefined {
   if (moods.length === 0) return undefined;
 
   if (moods.length === 1) {
     const m = moods[0];
-    const monoIridescent = getIridescentMixBackground([m.color]);
+    const monoIridescent = getIridescentMixBackground([m.color], variationKey);
     if (monoIridescent) return monoIridescent;
 
     const c = m.color;
@@ -61,7 +64,7 @@ export function getMixedMoodBackground(moods: MoodDefinition[]): string | undefi
   }
 
   const colors = moods.map((m) => m.color);
-  const iridescent = getIridescentMixBackground(colors);
+  const iridescent = getIridescentMixBackground(colors, variationKey);
   if (iridescent) return iridescent;
 
   const seed = moods.reduce((acc, m, idx) => acc + m.id.charCodeAt(0) * (idx + 3), 7) % 97;

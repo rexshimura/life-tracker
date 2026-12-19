@@ -390,7 +390,7 @@ export const YearGridPage: React.FC<YearGridPageProps> = ({
     const tileMoods = entryMoodIds
       .map((id) => moodMap[id])
       .filter((m): m is MoodDefinition => Boolean(m));
-    const mixedBg = getMixedMoodBackground(tileMoods);
+    const mixedBg = getMixedMoodBackground(tileMoods, dateKey);
     const hasNote = Boolean(entry?.note && entry.note.trim().length > 0);
     const hasMoment = Boolean(entry?.moments && entry.moments.length > 0);
     const isToday = dateKey === todayKey;
