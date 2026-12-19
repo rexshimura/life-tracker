@@ -544,27 +544,94 @@
         </div>
 
         <div class="filter-pills">
-          <button type="button" class="pill-btn active" data-filter="all">All (7)</button>
-          <button type="button" class="pill-btn" data-filter="views">App Views (4)</button>
-          <button type="button" class="pill-btn" data-filter="modals">Day Editor Popups (3)</button>
+          <button type="button" class="pill-btn active" data-filter="all">All (12)</button>
+          <button type="button" class="pill-btn" data-filter="grid">Life Grid Views (4)</button>
+          <button type="button" class="pill-btn" data-filter="themes">Themes (3)</button>
+          <button type="button" class="pill-btn" data-filter="modals">Popups &amp; Tabs (6)</button>
         </div>
       </div>
 
       <div class="shots-grid">
-        <article class="glass-panel shot-card" data-category="views">
+        <article class="glass-panel shot-card" data-category="grid themes">
           <div class="shot-frame">
-            <span class="shot-tag">App View</span>
-            <img src="./screenshots/life-grid.png" alt="Life Grid calendar view" />
+            <span class="shot-tag">Month • Default Theme</span>
+            <img src="./screenshots/life-grid.png" alt="Life Grid Month view in Default Aero theme" />
           </div>
           <div class="shot-info">
-            <h3>Life Grid</h3>
-            <p>Color-coded mood calendar across Week, Month, Season, and Year views with live Month Stats.</p>
+            <h3>Life Grid — Month (Default Theme)</h3>
+            <p>Color-coded mood tiles, ★ moment badges, and live Month Stats in the signature Aero glass theme.</p>
           </div>
         </article>
 
-        <article class="glass-panel shot-card" data-category="views">
+        <article class="glass-panel shot-card" data-category="grid">
           <div class="shot-frame">
-            <span class="shot-tag">App View</span>
+            <span class="shot-tag">Life Grid • Week</span>
+            <img src="./screenshots/life-grid-week.png" alt="Life Grid Week view with mock data" />
+          </div>
+          <div class="shot-info">
+            <h3>Life Grid — Week View</h3>
+            <p>Focus on a 7-day stretch with weekly mood breakdown, top spending, and daily summaries.</p>
+          </div>
+        </article>
+
+        <article class="glass-panel shot-card" data-category="grid">
+          <div class="shot-frame">
+            <span class="shot-tag">Life Grid • Season</span>
+            <img src="./screenshots/life-grid-season.png" alt="Life Grid Season view with mock data" />
+          </div>
+          <div class="shot-info">
+            <h3>Life Grid — Season View</h3>
+            <p>See 3 months side-by-side with seasonal mood trends, moments, and spending totals.</p>
+          </div>
+        </article>
+
+        <article class="glass-panel shot-card" data-category="grid">
+          <div class="shot-frame">
+            <span class="shot-tag">Life Grid • Year</span>
+            <img src="./screenshots/life-grid-year.png" alt="Life Grid Year view with mock data" />
+          </div>
+          <div class="shot-info">
+            <h3>Life Grid — Year View</h3>
+            <p>Full 12-month overview showing 365 days of color-coded moods, ★ highlights, and yearly stats.</p>
+          </div>
+        </article>
+
+        <article class="glass-panel shot-card" data-category="themes">
+          <div class="shot-frame">
+            <span class="shot-tag">Theme • Light</span>
+            <img src="./screenshots/theme-light.png" alt="Life Tracker Light theme" />
+          </div>
+          <div class="shot-info">
+            <h3>Light Theme</h3>
+            <p>Bright, airy frosted glass mode for daytime clarity while keeping all mood colors vibrant.</p>
+          </div>
+        </article>
+
+        <article class="glass-panel shot-card" data-category="themes">
+          <div class="shot-frame">
+            <span class="shot-tag">Theme • Dark</span>
+            <img src="./screenshots/theme-dark.png" alt="Life Tracker Dark theme" />
+          </div>
+          <div class="shot-info">
+            <h3>Dark Theme</h3>
+            <p>Low-glare midnight Aero glass mode designed for late-night journaling and eye comfort.</p>
+          </div>
+        </article>
+
+        <article class="glass-panel shot-card" data-category="modals">
+          <div class="shot-frame">
+            <span class="shot-tag">Analytics</span>
+            <img src="./screenshots/dashboard.png" alt="Dashboard analytics view with mock data" />
+          </div>
+          <div class="shot-info">
+            <h3>Dashboard Analytics</h3>
+            <p>Track streaks, top moods, mood breakdowns, monthly activity charts, recent notes, and spending.</p>
+          </div>
+        </article>
+
+        <article class="glass-panel shot-card" data-category="modals">
+          <div class="shot-frame">
+            <span class="shot-tag">OJT Tracker</span>
             <img src="./screenshots/track-ojt.png" alt="Track tab with OJT Hours tracker" />
           </div>
           <div class="shot-info">
@@ -606,25 +673,14 @@
           </div>
         </article>
 
-        <article class="glass-panel shot-card" data-category="views">
+        <article class="glass-panel shot-card" data-category="modals">
           <div class="shot-frame">
-            <span class="shot-tag">App View</span>
+            <span class="shot-tag">Goals</span>
             <img src="./screenshots/goals.png" alt="Goals and milestones page" />
           </div>
           <div class="shot-info">
             <h3>Goals &amp; Milestones</h3>
             <p>Organize goals by category with progress counters, reminder notes, and step-by-step checklists.</p>
-          </div>
-        </article>
-
-        <article class="glass-panel shot-card" data-category="views">
-          <div class="shot-frame">
-            <span class="shot-tag">App View</span>
-            <img src="./screenshots/dashboard.png" alt="Dashboard analytics view" />
-          </div>
-          <div class="shot-info">
-            <h3>Dashboard Analytics</h3>
-            <p>View streaks, top moods, mood breakdowns, monthly activity, recent notes, and spending highlights.</p>
           </div>
         </article>
       </div>
@@ -716,7 +772,8 @@ npm run pack:exe</pre>
         btn.classList.add('active');
         const filter = btn.getAttribute('data-filter');
         shotCards.forEach((card) => {
-          const match = filter === 'all' || card.getAttribute('data-category') === filter;
+          const cats = (card.getAttribute('data-category') || '').split(' ');
+          const match = filter === 'all' || cats.includes(filter);
           card.classList.toggle('hidden', !match);
         });
       });
