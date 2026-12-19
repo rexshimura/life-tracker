@@ -19,6 +19,9 @@ export function getMixedMoodBackground(moods: MoodDefinition[]): string | undefi
 
   if (moods.length === 1) {
     const m = moods[0];
+    const monoIridescent = getIridescentMixBackground([m.color]);
+    if (monoIridescent) return monoIridescent;
+
     const c = m.color;
     switch (m.id) {
       case 'angry':

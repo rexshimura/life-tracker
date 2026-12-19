@@ -141,12 +141,31 @@ function getSharedRenderer(): SharedRenderer | null {
   }
 }
 
+function clamp01(v: number): number {
+  return Math.max(0, Math.min(1, v));
+}
+
+function makeMonochromeTriad(rgb: [number, number, number]): [[number, number, number], [number, number, number], [number, number, number]] {
+  const [r, g, b] = rgb;
+  const light: [number, number, number] = [
+    clamp01(r + (1 - r) * 0.42),
+    clamp01(g + (1 - g) * 0.42),
+    clamp01(b + (1 - b) * 0.42),
+  ];
+  const deep: [number, number, number] = [
+    clamp01(r * 0.52),
+    clamp01(g * 0.52),
+    clamp01(b * 0.52),
+  ];
+  return [light, rgb, deep];
+}
+
 /**
- * Renders a cached WebGL2 iridescent swirl texture for 2+ mixed mood colors
+ * Renders a cached WebGL2 iridescent swirl texture for 1 (monochromatic) or 2+ mixed mood colors
  * using a single shared offscreen WebGL2 context (zero per-tile GPU overhead).
  */
 export function getIridescentMixBackground(colors: string[]): string | null {
-  if (colors.length < 2) return null;
+  if (colors.length === 0) return null;
   const key = colors.join('|');
   const cached = textureCache.get(key);
   if (cached) return cached;
@@ -158,20 +177,33 @@ export function getIridescentMixBackground(colors: string[]): string | null {
   gl.useProgram(program);
   gl.viewport(0, 0, canvas.width, canvas.height);
 
-  const clamped = colors.slice(0, 4);
   const flat = new Float32Array(12);
-  for (let i = 0; i < 4; i++) {
-    const [cr, cg, cb] = hexToRgbNorm(clamped[i % clamped.length]);
-    flat[i * 3] = cr;
-    flat[i * 3 + 1] = cg;
-    flat[i * 3 + 2] = cb;
+  let activeCount = Math.min(4, colors.length);
+
+  if (colors.length === 1) {
+    const triad = makeMonochromeTriad(hexToRgbNorm(colors[0]));
+    activeCount = 3;
+    for (let i = 0; i < 4; i++) {
+      const [cr, cg, cb] = triad[i % 3];
+      flat[i * 3] = cr;
+      flat[i * 3 + 1] = cg;
+      flat[i * 3 + 2] = cb;
+    }
+  } else {
+    const clamped = colors.slice(0, 4);
+    for (let i = 0; i < 4; i++) {
+      const [cr, cg, cb] = hexToRgbNorm(clamped[i % clamped.length]);
+      flat[i * 3] = cr;
+      flat[i * 3 + 1] = cg;
+      flat[i * 3 + 2] = cb;
+    }
   }
 
   const seed =
     (key.split('').reduce((acc, ch, i) => acc + ch.charCodeAt(0) * (i + 1), 13) % 100) / 10;
 
   if (uColorsLoc) gl.uniform3fv(uColorsLoc, flat);
-  if (uCountLoc) gl.uniform1i(uCountLoc, clamped.length);
+  if (uCountLoc) gl.uniform1i(uCountLoc, activeCount);
   if (uSeedLoc) gl.uniform1f(uSeedLoc, seed);
 
   gl.drawArrays(gl.TRIANGLES, 0, 6);
