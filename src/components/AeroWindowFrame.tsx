@@ -25,6 +25,8 @@ declare global {
       maximize: () => void;
       close: () => void;
       openExternal?: (url: string) => void;
+      installUpdate?: (downloadUrl: string) => Promise<{ ok: boolean; error?: string }>;
+      onUpdateProgress?: (cb: (data: { status: string; percent: number }) => void) => () => void;
       onMaximizeChange: (cb: (isMax: boolean) => void) => () => void;
     };
   }

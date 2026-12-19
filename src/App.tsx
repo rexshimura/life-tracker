@@ -6,6 +6,7 @@ import { GoalsPage } from './components/GoalsPage';
 import { SettingsPage } from './components/SettingsPage';
 import { TasksPage } from './components/TasksPage';
 import { TrackPage } from './components/TrackPage';
+import { UpdateConfirmModal } from './components/UpdateConfirmModal';
 import { YearGridPage } from './components/YearGridPage';
 import {
   clearAllLocalData,
@@ -40,7 +41,7 @@ import {
 } from './types';
 import {
   checkForGitHubUpdate,
-  openUpdateDownload,
+  downloadAndInstallUpdate,
   type UpdateCheckResult,
 } from './services/updateService';
 import { soundEngine } from './utils/soundEngine';
@@ -64,12 +65,40 @@ export function App() {
   const [updateInfo, setUpdateInfo] = useState<UpdateCheckResult | null>(null);
   const [checkingUpdate, setCheckingUpdate] = useState<boolean>(false);
   const [previewUpdateBtn, setPreviewUpdateBtn] = useState<boolean>(false);
+  const [showUpdateModal, setShowUpdateModal] = useState<boolean>(false);
+  const [installingUpdate, setInstallingUpdate] = useState<boolean>(false);
+  const [updateProgress, setUpdateProgress] = useState<{ status: string; percent: number }>({
+    status: 'downloading',
+    percent: 0,
+  });
+  const [updateError, setUpdateError] = useState<string | null>(null);
 
   const handleCheckUpdate = useCallback(async () => {
     setCheckingUpdate(true);
     const result = await checkForGitHubUpdate();
     setUpdateInfo(result);
     setCheckingUpdate(false);
+  }, []);
+
+  const handleOpenUpdateModal = () => {
+    setUpdateError(null);
+    setUpdateProgress({ status: 'downloading', percent: 0 });
+    setShowUpdateModal(true);
+  };
+
+  const handleConfirmInstallUpdate = async () => {
+    setUpdateError(null);
+    setInstallingUpdate(true);
+    const res = await downloadAndInstallUpdate(updateInfo?.downloadExeUrl);
+    if (!res.ok) {
+      setInstallingUpdate(false);
+      setUpdateError(res.error ?? 'Failed to download update.');
+    }
+  };
+
+  useEffect(() => {
+    if (!window.electronWindow?.onUpdateProgress) return;
+    return window.electronWindow.onUpdateProgress(setUpdateProgress);
   }, []);
 
   useEffect(() => {
@@ -252,7 +281,7 @@ export function App() {
       onToggleMute={handleToggleMute}
       appVersion={__APP_VERSION__}
       hasUpdate={Boolean(updateInfo?.hasUpdate) || previewUpdateBtn}
-      onOpenUpdate={() => openUpdateDownload(updateInfo?.releaseUrl)}
+      onOpenUpdate={handleOpenUpdateModal}
     >
       {activeTab === 'grid' && (
         <YearGridPage
@@ -313,7 +342,7 @@ export function App() {
           updateInfo={updateInfo}
           checkingUpdate={checkingUpdate}
           onCheckUpdate={handleCheckUpdate}
-          onOpenUpdate={() => openUpdateDownload(updateInfo?.releaseUrl)}
+          onOpenUpdate={handleOpenUpdateModal}
           previewUpdateBtn={previewUpdateBtn}
           onTogglePreviewUpdate={() => setPreviewUpdateBtn((v) => !v)}
         />
@@ -329,6 +358,18 @@ export function App() {
           onSave={handleSaveDay}
           onClear={handleClearDay}
           onClose={() => setEditingDateKey(null)}
+        />
+      )}
+
+      {showUpdateModal && (
+        <UpdateConfirmModal
+          updateInfo={updateInfo}
+          installing={installingUpdate}
+          progressPercent={updateProgress.percent}
+          progressStatus={updateProgress.status}
+          errorMsg={updateError}
+          onConfirm={handleConfirmInstallUpdate}
+          onClose={() => setShowUpdateModal(false)}
         />
       )}
     </AeroWindowFrame>

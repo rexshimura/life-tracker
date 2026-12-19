@@ -5,6 +5,7 @@ export interface UpdateCheckResult {
   latestCommitSha: string;
   latestCommitMessage: string;
   releaseUrl: string;
+  downloadExeUrl: string | null;
   checkedAt: number;
   error?: string;
 }
@@ -21,6 +22,45 @@ export function openUpdateDownload(url: string = RELEASES_URL): void {
   }
 }
 
+export async function resolveLatestExeUrl(): Promise<string | null> {
+  try {
+    const res = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/releases/latest`, {
+      cache: 'no-store',
+    });
+    if (!res.ok) return null;
+    const release = (await res.json()) as {
+      assets?: { name?: string; browser_download_url?: string }[];
+    };
+    const assets = release.assets ?? [];
+    const portable = assets.find(
+      (a) =>
+        a.name?.endsWith('.exe') &&
+        !a.name.includes('Setup') &&
+        !a.name.includes('__uninstaller')
+    );
+    const anyExe = portable || assets.find((a) => a.name?.endsWith('.exe'));
+    return anyExe?.browser_download_url ?? null;
+  } catch {
+    return null;
+  }
+}
+
+export async function downloadAndInstallUpdate(
+  downloadExeUrl?: string | null
+): Promise<{ ok: boolean; error?: string }> {
+  const url = downloadExeUrl || (await resolveLatestExeUrl());
+  if (!url) {
+    return { ok: false, error: 'No .exe asset found in the latest GitHub Release yet.' };
+  }
+
+  if (window.electronWindow?.installUpdate) {
+    return window.electronWindow.installUpdate(url);
+  }
+
+  openUpdateDownload(url);
+  return { ok: true };
+}
+
 export async function checkForGitHubUpdate(): Promise<UpdateCheckResult> {
   const currentVersion = __APP_VERSION__;
   const currentCommit = __BUILD_COMMIT__;
@@ -33,19 +73,21 @@ export async function checkForGitHubUpdate(): Promise<UpdateCheckResult> {
       latestCommitSha: currentCommit,
       latestCommitMessage: '',
       releaseUrl: RELEASES_URL,
+      downloadExeUrl: null,
       checkedAt: Date.now(),
       error: 'Offline',
     };
   }
 
   try {
-    const [commitRes, pkgRes] = await Promise.all([
+    const [commitRes, pkgRes, exeUrl] = await Promise.all([
       fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/commits/main`, {
         cache: 'no-store',
       }),
       fetch(`https://raw.githubusercontent.com/${REPO_OWNER}/${REPO_NAME}/main/package.json`, {
         cache: 'no-store',
       }),
+      resolveLatestExeUrl(),
     ]);
 
     let latestCommitSha = currentCommit;
@@ -76,6 +118,7 @@ export async function checkForGitHubUpdate(): Promise<UpdateCheckResult> {
       latestCommitSha,
       latestCommitMessage,
       releaseUrl: RELEASES_URL,
+      downloadExeUrl: exeUrl,
       checkedAt: Date.now(),
     };
   } catch (err) {
@@ -86,6 +129,7 @@ export async function checkForGitHubUpdate(): Promise<UpdateCheckResult> {
       latestCommitSha: currentCommit,
       latestCommitMessage: '',
       releaseUrl: RELEASES_URL,
+      downloadExeUrl: null,
       checkedAt: Date.now(),
       error: err instanceof Error ? err.message : 'Update check failed',
     };
