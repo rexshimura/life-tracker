@@ -209,7 +209,7 @@ export function getIridescentMixBackground(colors: string[]): string | null {
   gl.drawArrays(gl.TRIANGLES, 0, 6);
 
   const dataUrl = canvas.toDataURL('image/png');
-  const bg = `url("${dataUrl}") center / cover no-repeat`;
+  const bg = `url("${dataUrl}") center / cover repeat`;
   textureCache.set(key, bg);
   return bg;
 }

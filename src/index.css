@@ -585,8 +585,8 @@ body,
 }
 
 @keyframes flow-waterfall-down {
-  0% { background-position: 50% 0%; }
-  100% { background-position: 50% 200%; }
+  0%, 100% { background-position: 50% 0%; }
+  50% { background-position: 50% 100%; }
 }
 
 @keyframes flow-calm-drift {
@@ -595,8 +595,8 @@ body,
 }
 
 @keyframes flow-stream-up {
-  0% { background-position: 50% 200%; }
-  100% { background-position: 50% 0%; }
+  0%, 100% { background-position: 50% 100%; }
+  50% { background-position: 50% 0%; }
 }
 
 @keyframes flow-chaotic {
@@ -608,8 +608,8 @@ body,
 }
 
 @keyframes flow-diagonal {
-  0% { background-position: 0% 0%; }
-  100% { background-position: 200% 200%; }
+  0%, 100% { background-position: 0% 0%; }
+  50% { background-position: 100% 100%; }
 }
 
 @keyframes flow-inward-center {
