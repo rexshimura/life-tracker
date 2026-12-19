@@ -630,47 +630,17 @@ body,
   50% { opacity: 1; }
 }
 
-.day-tile.flow-angry {
-  animation: flow-outward-swirl 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-}
-
-.day-tile.flow-stressed {
-  background-size: 100% 220% !important;
-  animation: flow-waterfall-down 2.2s linear infinite;
-}
-
-.day-tile.flow-okay {
-  background-size: 200% 200% !important;
-  animation: flow-calm-drift 7.5s ease-in-out infinite;
-}
-
-.day-tile.flow-great {
-  background-size: 100% 220% !important;
-  animation: flow-stream-up 2.6s linear infinite;
-}
-
-.day-tile.flow-good {
-  background-size: 200% 200% !important;
-  animation: flow-calm-drift 9s ease-in-out infinite;
-}
-
-.day-tile.flow-sad {
-  background-size: 240% 240% !important;
-  animation: flow-chaotic 2.6s ease-in-out infinite;
-}
-
-.day-tile.flow-reflective {
-  background-size: 220% 220% !important;
-  animation: flow-diagonal 4.8s linear infinite;
-}
-
-.day-tile.flow-tired {
-  animation: flow-inward-center 3.6s ease-in infinite;
-}
-
+.day-tile.flow-angry,
+.day-tile.flow-stressed,
+.day-tile.flow-okay,
+.day-tile.flow-great,
+.day-tile.flow-good,
+.day-tile.flow-sad,
+.day-tile.flow-reflective,
+.day-tile.flow-tired,
 .day-tile.flow-numb {
-  background-size: 160% 160% !important;
-  animation: flow-numb-haze 10s ease-in-out infinite;
+  background-size: 200% 200% !important;
+  animation: flow-calm-drift 8s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
