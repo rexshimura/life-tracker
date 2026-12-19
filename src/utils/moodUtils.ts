@@ -57,22 +57,43 @@ export function getMixedMoodBackground(moods: MoodDefinition[]): string | undefi
   }
 
   const colors = moods.map((m) => m.color);
-  const looped = [...colors, colors[0]];
-  const stops = looped
-    .map((c, idx) => `${c} ${Math.round((idx / (looped.length - 1)) * 100)}%`)
-    .join(', ');
+  const seed = moods.reduce((acc, m, idx) => acc + m.id.charCodeAt(0) * (idx + 3), 7) % 97;
 
-  if (colors.length === 2) {
-    return [
-      `radial-gradient(circle at 28% 30%, ${colors[0]}cc 0%, transparent 62%)`,
-      `radial-gradient(circle at 75% 72%, ${colors[1]}cc 0%, transparent 62%)`,
-      `linear-gradient(135deg, ${stops})`,
-    ].join(', ');
-  }
+  // Build organic liquid-marble swirl SVG for 2+ mixed moods
+  const stops = colors
+    .map((c, idx) => {
+      const pct = Math.round((idx / Math.max(1, colors.length - 1)) * 100);
+      return `<stop offset="${pct}%" stop-color="${c}"/>`;
+    })
+    .join('');
 
-  return [
-    `radial-gradient(circle at 22% 24%, ${colors[0]}aa 0%, transparent 55%)`,
-    `radial-gradient(circle at 78% 76%, ${colors[colors.length - 1]}aa 0%, transparent 55%)`,
-    `linear-gradient(135deg, ${stops})`,
-  ].join(', ');
+  const blobs = colors
+    .map((c, idx) => {
+      const angle = (idx / colors.length) * Math.PI * 2;
+      const cx = Math.round(60 + Math.cos(angle) * 34);
+      const cy = Math.round(60 + Math.sin(angle) * 34);
+      const rx = 46 + (idx % 2) * 10;
+      const ry = 36 + ((idx + 1) % 2) * 12;
+      return `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${c}" opacity="0.88"/>`;
+    })
+    .join('');
+
+  const svg = [
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" preserveAspectRatio="none">`,
+    `<defs>`,
+    `<linearGradient id="g" x1="0%" y1="0%" x2="100%" y2="100%">${stops}</linearGradient>`,
+    `<filter id="swirl" x="-30%" y="-30%" width="160%" height="160%">`,
+    `<feTurbulence type="fractalNoise" baseFrequency="0.024" numOctaves="3" seed="${seed}" result="noise"/>`,
+    `<feDisplacementMap in="SourceGraphic" in2="noise" scale="58" xChannelSelector="R" yChannelSelector="G"/>`,
+    `</filter>`,
+    `</defs>`,
+    `<rect width="120" height="120" fill="url(#g)"/>`,
+    `<g filter="url(#swirl)">`,
+    `<rect x="-20" y="-20" width="160" height="160" fill="url(#g)"/>`,
+    blobs,
+    `</g>`,
+    `</svg>`,
+  ].join('');
+
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}") center / cover no-repeat`;
 }
