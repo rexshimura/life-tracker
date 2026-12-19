@@ -533,7 +533,7 @@
         Log daily moods, specific emotions, moments, spending, food, shows, goals, and custom trackers — saved locally on your PC.
       </p>
       <div class="hero-actions">
-        <a class="btn btn-primary" href="https://github.com/rexshimura/life-tracker/releases/latest" target="_blank" rel="noopener">
+        <a class="btn btn-primary" data-download-exe href="https://github.com/rexshimura/life-tracker/releases/latest/download/Life.Tracker.1.0.1.exe" download>
           Download for Windows (.exe)
         </a>
         <a class="btn" href="#screenshots">Explore Screenshots</a>
@@ -697,7 +697,7 @@ npm run pack:exe</pre>
         </div>
 
         <div style="display: flex; flex-direction: column; gap: 10px;">
-          <a class="btn btn-primary" href="https://github.com/rexshimura/life-tracker/releases/latest" target="_blank" rel="noopener">
+          <a class="btn btn-primary" data-download-exe href="https://github.com/rexshimura/life-tracker/releases/latest/download/Life.Tracker.1.0.1.exe" download>
             Download Latest .exe
           </a>
           <a class="btn" href="https://github.com/rexshimura/life-tracker" target="_blank" rel="noopener">
@@ -727,6 +727,23 @@ npm run pack:exe</pre>
   </div>
 
   <script>
+    // Resolve latest direct .exe download URL from GitHub Releases
+    fetch('https://api.github.com/repos/rexshimura/life-tracker/releases/latest')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((release) => {
+        if (!release || !Array.isArray(release.assets)) return;
+        const portable = release.assets.find(
+          (a) => a.name.endsWith('.exe') && !a.name.includes('Setup') && !a.name.includes('__uninstaller')
+        );
+        const asset = portable || release.assets.find((a) => a.name.endsWith('.exe'));
+        if (asset && asset.browser_download_url) {
+          document.querySelectorAll('a[data-download-exe]').forEach((el) => {
+            el.href = asset.browser_download_url;
+          });
+        }
+      })
+      .catch(() => {});
+
     // Duplicate carousel items for seamless infinite 1-row marquee
     const galleryImgs = Array.from(document.querySelectorAll('.shot-card img, .hero-preview img'));
     document.querySelectorAll('.shots-grid').forEach((track) => {
