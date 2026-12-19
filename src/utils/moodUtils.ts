@@ -1,4 +1,5 @@
 import type { DayEntry, MoodDefinition } from '../types';
+import { getIridescentMixBackground } from './iridescentTileRenderer';
 
 export function getEntryMoodIds(entry?: DayEntry): string[] {
   if (!entry) return [];
@@ -57,6 +58,9 @@ export function getMixedMoodBackground(moods: MoodDefinition[]): string | undefi
   }
 
   const colors = moods.map((m) => m.color);
+  const iridescent = getIridescentMixBackground(colors);
+  if (iridescent) return iridescent;
+
   const seed = moods.reduce((acc, m, idx) => acc + m.id.charCodeAt(0) * (idx + 3), 7) % 97;
 
   // Build organic liquid-marble swirl SVG for 2+ mixed moods

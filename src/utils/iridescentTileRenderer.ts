@@ -1,0 +1,183 @@
+const VERTEX_SHADER = `#version 300 es
+in vec2 aPosition;
+out vec2 vUv;
+void main() {
+  vUv = aPosition * 0.5 + 0.5;
+  gl_Position = vec4(aPosition, 0.0, 1.0);
+}`;
+
+const FRAGMENT_SHADER = `#version 300 es
+precision highp float;
+uniform vec3 uColors[4];
+uniform int uCount;
+uniform float uSeed;
+in vec2 vUv;
+out vec4 outColor;
+
+void main() {
+  vec2 uv = (vUv - 0.5) * 2.1;
+  float d = -uSeed * 0.5;
+  float a = 0.0;
+  for (int i = 0; i < 6; i++) {
+    a += cos(float(i) - d - a * uv.x);
+    d += sin(uv.y * float(i) + a);
+  }
+  d += uSeed * 0.4;
+
+  float t = clamp(0.5 + 0.5 * sin(uv.x * 1.4 + d * 0.85 + cos(a * 0.9)), 0.0, 1.0);
+  float w = clamp(0.5 + 0.5 * cos(uv.y * 1.6 + a * 0.9 - sin(d * 0.7)), 0.0, 1.0);
+
+  vec3 col = uColors[0];
+  if (uCount == 2) {
+    col = mix(uColors[0], uColors[1], t);
+  } else if (uCount == 3) {
+    vec3 ab = mix(uColors[0], uColors[1], t);
+    col = mix(ab, uColors[2], w);
+  } else if (uCount >= 4) {
+    vec3 ab = mix(uColors[0], uColors[1], t);
+    vec3 cd = mix(uColors[2], uColors[3], 1.0 - t);
+    col = mix(ab, cd, w);
+  }
+
+  // Subtle iridescent sheen highlight along wave crests
+  float sheen = pow(clamp(0.5 + 0.5 * sin(a + d), 0.0, 1.0), 3.0) * 0.18;
+  col = clamp(col + vec3(sheen), 0.0, 1.0);
+  outColor = vec4(col, 1.0);
+}`;
+
+function hexToRgbNorm(hex: string): [number, number, number] {
+  const clean = hex.replace('#', '');
+  const full =
+    clean.length === 3
+      ? clean
+          .split('')
+          .map((c) => c + c)
+          .join('')
+      : clean.padEnd(6, '0').slice(0, 6);
+  const num = parseInt(full, 16);
+  if (Number.isNaN(num)) return [0.2, 0.7, 0.95];
+  return [((num >> 16) & 255) / 255, ((num >> 8) & 255) / 255, (num & 255) / 255];
+}
+
+interface SharedRenderer {
+  canvas: HTMLCanvasElement;
+  gl: WebGL2RenderingContext;
+  program: WebGLProgram;
+  uColorsLoc: WebGLUniformLocation | null;
+  uCountLoc: WebGLUniformLocation | null;
+  uSeedLoc: WebGLUniformLocation | null;
+}
+
+let shared: SharedRenderer | null | undefined;
+const textureCache = new Map<string, string>();
+
+function getSharedRenderer(): SharedRenderer | null {
+  if (shared !== undefined) return shared;
+
+  try {
+    const canvas = document.createElement('canvas');
+    canvas.width = 160;
+    canvas.height = 160;
+    const gl = canvas.getContext('webgl2', {
+      preserveDrawingBuffer: true,
+      antialias: true,
+      alpha: false,
+    });
+    if (!gl) {
+      shared = null;
+      return null;
+    }
+
+    const vs = gl.createShader(gl.VERTEX_SHADER);
+    const fs = gl.createShader(gl.FRAGMENT_SHADER);
+    if (!vs || !fs) {
+      shared = null;
+      return null;
+    }
+
+    gl.shaderSource(vs, VERTEX_SHADER);
+    gl.compileShader(vs);
+    gl.shaderSource(fs, FRAGMENT_SHADER);
+    gl.compileShader(fs);
+
+    const program = gl.createProgram();
+    if (!program) {
+      shared = null;
+      return null;
+    }
+    gl.attachShader(program, vs);
+    gl.attachShader(program, fs);
+    gl.linkProgram(program);
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+      shared = null;
+      return null;
+    }
+
+    gl.useProgram(program);
+
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(
+      gl.ARRAY_BUFFER,
+      new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]),
+      gl.STATIC_DRAW
+    );
+    const posLoc = gl.getAttribLocation(program, 'aPosition');
+    gl.enableVertexAttribArray(posLoc);
+    gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, 0, 0);
+
+    shared = {
+      canvas,
+      gl,
+      program,
+      uColorsLoc: gl.getUniformLocation(program, 'uColors'),
+      uCountLoc: gl.getUniformLocation(program, 'uCount'),
+      uSeedLoc: gl.getUniformLocation(program, 'uSeed'),
+    };
+    return shared;
+  } catch {
+    shared = null;
+    return null;
+  }
+}
+
+/**
+ * Renders a cached WebGL2 iridescent swirl texture for 2+ mixed mood colors
+ * using a single shared offscreen WebGL2 context (zero per-tile GPU overhead).
+ */
+export function getIridescentMixBackground(colors: string[]): string | null {
+  if (colors.length < 2) return null;
+  const key = colors.join('|');
+  const cached = textureCache.get(key);
+  if (cached) return cached;
+
+  const r = getSharedRenderer();
+  if (!r) return null;
+
+  const { canvas, gl, program, uColorsLoc, uCountLoc, uSeedLoc } = r;
+  gl.useProgram(program);
+  gl.viewport(0, 0, canvas.width, canvas.height);
+
+  const clamped = colors.slice(0, 4);
+  const flat = new Float32Array(12);
+  for (let i = 0; i < 4; i++) {
+    const [cr, cg, cb] = hexToRgbNorm(clamped[i % clamped.length]);
+    flat[i * 3] = cr;
+    flat[i * 3 + 1] = cg;
+    flat[i * 3 + 2] = cb;
+  }
+
+  const seed =
+    (key.split('').reduce((acc, ch, i) => acc + ch.charCodeAt(0) * (i + 1), 13) % 100) / 10;
+
+  if (uColorsLoc) gl.uniform3fv(uColorsLoc, flat);
+  if (uCountLoc) gl.uniform1i(uCountLoc, clamped.length);
+  if (uSeedLoc) gl.uniform1f(uSeedLoc, seed);
+
+  gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+  const dataUrl = canvas.toDataURL('image/png');
+  const bg = `url("${dataUrl}") center / cover no-repeat`;
+  textureCache.set(key, bg);
+  return bg;
+}
