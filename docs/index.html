@@ -216,20 +216,18 @@
 
     /* Hero Preview Frame */
     .hero-preview {
-      max-width: 960px;
+      max-width: 1024px;
       margin: 0 auto;
-      padding: 10px;
-      border-radius: 20px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0.08));
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+      padding: 0;
+      border-radius: 0;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.45);
     }
 
     .hero-preview img {
       width: 100%;
       display: block;
-      border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 0;
       cursor: zoom-in;
     }
 
@@ -302,19 +300,28 @@
       box-shadow: 0 4px 14px rgba(2, 132, 199, 0.45);
     }
 
-    /* Uniform Screenshots Grid */
+    /* Full-bleed Sharp Screenshots Grid */
     .shots-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
-      gap: 18px;
+      grid-template-columns: repeat(auto-fit, minmax(480px, 1fr));
+      gap: 20px;
+    }
+
+    @media (max-width: 540px) {
+      .shots-grid {
+        grid-template-columns: 1fr;
+      }
     }
 
     .shot-card {
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+      padding: 0;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 0;
+      background: #071e36;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+      cursor: zoom-in;
+      transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
     }
 
     .shot-card.hidden {
@@ -322,96 +329,54 @@
     }
 
     .shot-card:hover {
-      transform: translateY(-4px);
+      transform: translateY(-3px);
       border-color: var(--border-strong);
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.1) 100%);
+      box-shadow: 0 22px 52px rgba(0, 0, 0, 0.48);
     }
 
-    .shot-frame {
-      position: relative;
+    .shot-card img {
       width: 100%;
-      aspect-ratio: 16 / 10;
-      border-radius: 11px;
-      overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      background: #071e36;
-      cursor: zoom-in;
-    }
-
-    .shot-frame img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: top center;
+      height: auto;
       display: block;
-      transition: transform 0.25s ease;
+      border-radius: 0;
     }
 
-    .shot-card:hover .shot-frame img {
-      transform: scale(1.02);
-    }
-
-    .shot-tag {
-      position: absolute;
-      top: 8px;
-      left: 8px;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      background: rgba(6, 27, 51, 0.72);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      color: #bae6fd;
-    }
-
-    .shot-info {
-      padding: 0 4px 4px;
-    }
-
-    .shot-info h3 {
-      margin: 0 0 4px;
-      font-size: 15.5px;
-      font-weight: 700;
-    }
-
-    .shot-info p {
-      margin: 0;
-      font-size: 13px;
-      color: var(--muted);
-    }
-
-    /* Features */
+    /* Unboxed Editorial Features */
     .features-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 16px;
+      gap: 28px 34px;
+      padding-top: 26px;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
     }
 
-    .feature-card {
-      padding: 20px;
+    .feature-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
     }
 
     .feature-icon {
+      flex-shrink: 0;
       width: 38px;
       height: 38px;
-      border-radius: 11px;
+      border-radius: 10px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       font-size: 18px;
-      margin-bottom: 12px;
-      background: linear-gradient(180deg, rgba(125, 211, 252, 0.3), rgba(14, 165, 233, 0.16));
-      border: 1px solid rgba(186, 230, 253, 0.4);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+      background: linear-gradient(180deg, rgba(125, 211, 252, 0.26), rgba(14, 165, 233, 0.12));
+      border: 1px solid rgba(186, 230, 253, 0.35);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
     }
 
-    .feature-card h3 {
-      margin: 0 0 6px;
+    .feature-item h3 {
+      margin: 0 0 4px;
       font-size: 16px;
+      font-weight: 700;
     }
 
-    .feature-card p {
+    .feature-item p {
       margin: 0;
       font-size: 13.5px;
       color: var(--muted);
@@ -476,7 +441,7 @@
     .lightbox-stage img {
       max-width: 90vw;
       max-height: 82vh;
-      border-radius: 14px;
+      border-radius: 0;
       border: 1px solid rgba(255, 255, 255, 0.32);
       box-shadow: 0 28px 72px rgba(0, 0, 0, 0.65);
     }
@@ -552,137 +517,42 @@
       </div>
 
       <div class="shots-grid">
-        <article class="glass-panel shot-card" data-category="grid themes">
-          <div class="shot-frame">
-            <span class="shot-tag">Month • Default Theme</span>
-            <img src="./screenshots/life-grid.png" alt="Life Grid Month view in Default Aero theme" />
-          </div>
-          <div class="shot-info">
-            <h3>Life Grid — Month (Default Theme)</h3>
-            <p>Color-coded mood tiles, ★ moment badges, and live Month Stats in the signature Aero glass theme.</p>
-          </div>
-        </article>
-
-        <article class="glass-panel shot-card" data-category="grid">
-          <div class="shot-frame">
-            <span class="shot-tag">Life Grid • Week</span>
-            <img src="./screenshots/life-grid-week.png" alt="Life Grid Week view with mock data" />
-          </div>
-          <div class="shot-info">
-            <h3>Life Grid — Week View</h3>
-            <p>Focus on a 7-day stretch with weekly mood breakdown, top spending, and daily summaries.</p>
-          </div>
-        </article>
-
-        <article class="glass-panel shot-card" data-category="grid">
-          <div class="shot-frame">
-            <span class="shot-tag">Life Grid • Season</span>
-            <img src="./screenshots/life-grid-season.png" alt="Life Grid Season view with mock data" />
-          </div>
-          <div class="shot-info">
-            <h3>Life Grid — Season View</h3>
-            <p>See 3 months side-by-side with seasonal mood trends, moments, and spending totals.</p>
-          </div>
-        </article>
-
-        <article class="glass-panel shot-card" data-category="grid">
-          <div class="shot-frame">
-            <span class="shot-tag">Life Grid • Year</span>
-            <img src="./screenshots/life-grid-year.png" alt="Life Grid Year view with mock data" />
-          </div>
-          <div class="shot-info">
-            <h3>Life Grid — Year View</h3>
-            <p>Full 12-month overview showing 365 days of color-coded moods, ★ highlights, and yearly stats.</p>
-          </div>
-        </article>
-
-        <article class="glass-panel shot-card" data-category="themes">
-          <div class="shot-frame">
-            <span class="shot-tag">Theme • Light</span>
-            <img src="./screenshots/theme-light.png" alt="Life Tracker Light theme" />
-          </div>
-          <div class="shot-info">
-            <h3>Light Theme</h3>
-            <p>Bright, airy frosted glass mode for daytime clarity while keeping all mood colors vibrant.</p>
-          </div>
-        </article>
-
-        <article class="glass-panel shot-card" data-category="themes">
-          <div class="shot-frame">
-            <span class="shot-tag">Theme • Dark</span>
-            <img src="./screenshots/theme-dark.png" alt="Life Tracker Dark theme" />
-          </div>
-          <div class="shot-info">
-            <h3>Dark Theme</h3>
-            <p>Low-glare midnight Aero glass mode designed for late-night journaling and eye comfort.</p>
-          </div>
-        </article>
-
-        <article class="glass-panel shot-card" data-category="modals">
-          <div class="shot-frame">
-            <span class="shot-tag">Analytics</span>
-            <img src="./screenshots/dashboard.png" alt="Dashboard analytics view with mock data" />
-          </div>
-          <div class="shot-info">
-            <h3>Dashboard Analytics</h3>
-            <p>Track streaks, top moods, mood breakdowns, monthly activity charts, recent notes, and spending.</p>
-          </div>
-        </article>
-
-        <article class="glass-panel shot-card" data-category="modals">
-          <div class="shot-frame">
-            <span class="shot-tag">Custom Trackers</span>
-            <img src="./screenshots/track-ojt.png" alt="Track tab with custom hour tracker" />
-          </div>
-          <div class="shot-info">
-            <h3>Track (Custom Trackers)</h3>
-            <p>Set target hours or units, daily pace, expected days, start date, schedule projection, and session logs.</p>
-          </div>
-        </article>
-
-        <article class="glass-panel shot-card" data-category="modals">
-          <div class="shot-frame">
-            <span class="shot-tag">Modal Popup</span>
-            <img src="./screenshots/day-editor-main.png" alt="Logging Today Day Editor modal" />
-          </div>
-          <div class="shot-info">
-            <h3>Logging Today (Day Editor)</h3>
-            <p>Choose your General Feeling color and log Add Note, Money Spent, Add Moment, New Connections, Food &amp; Watched.</p>
-          </div>
-        </article>
-
-        <article class="glass-panel shot-card" data-category="modals">
-          <div class="shot-frame">
-            <span class="shot-tag">Modal Popup</span>
-            <img src="./screenshots/day-editor-feelings.png" alt="Specific Emotions modal popup" />
-          </div>
-          <div class="shot-info">
-            <h3>Specific Emotions Popup</h3>
-            <p>Select up to 5 specific emotion tags tailored to your chosen mood color (Joyful, Grateful, Inspired, etc.).</p>
-          </div>
-        </article>
-
-        <article class="glass-panel shot-card" data-category="modals">
-          <div class="shot-frame">
-            <span class="shot-tag">Modal Popup</span>
-            <img src="./screenshots/modal-moments.png" alt="Moments and Highlights modal popup" />
-          </div>
-          <div class="shot-info">
-            <h3>Moments &amp; Highlights</h3>
-            <p>Tag key moments from your day using 22 preset highlights or add your own custom moments.</p>
-          </div>
-        </article>
-
-        <article class="glass-panel shot-card" data-category="modals">
-          <div class="shot-frame">
-            <span class="shot-tag">Goals</span>
-            <img src="./screenshots/goals.png" alt="Goals and milestones page" />
-          </div>
-          <div class="shot-info">
-            <h3>Goals &amp; Milestones</h3>
-            <p>Organize goals by category with progress counters, reminder notes, and step-by-step checklists.</p>
-          </div>
-        </article>
+        <div class="shot-card" data-category="grid themes">
+          <img src="./screenshots/life-grid.png" alt="Life Grid Month view in Default Aero theme" data-caption="Life Grid — Month View (Default Aero Theme)" />
+        </div>
+        <div class="shot-card" data-category="grid">
+          <img src="./screenshots/life-grid-week.png" alt="Life Grid Week view with mock data" data-caption="Life Grid — Week View" />
+        </div>
+        <div class="shot-card" data-category="grid">
+          <img src="./screenshots/life-grid-season.png" alt="Life Grid Season view with mock data" data-caption="Life Grid — Season View" />
+        </div>
+        <div class="shot-card" data-category="grid">
+          <img src="./screenshots/life-grid-year.png" alt="Life Grid Year view with mock data" data-caption="Life Grid — Year View" />
+        </div>
+        <div class="shot-card" data-category="themes">
+          <img src="./screenshots/theme-light.png" alt="Life Tracker Light theme" data-caption="Light Theme" />
+        </div>
+        <div class="shot-card" data-category="themes">
+          <img src="./screenshots/theme-dark.png" alt="Life Tracker Dark theme" data-caption="Dark Theme" />
+        </div>
+        <div class="shot-card" data-category="modals">
+          <img src="./screenshots/dashboard.png" alt="Dashboard analytics view with mock data" data-caption="Dashboard Analytics" />
+        </div>
+        <div class="shot-card" data-category="modals">
+          <img src="./screenshots/track-ojt.png" alt="Track tab with custom hour tracker" data-caption="Track — Custom Hour &amp; Goal Trackers" />
+        </div>
+        <div class="shot-card" data-category="modals">
+          <img src="./screenshots/day-editor-main.png" alt="Logging Today Day Editor modal" data-caption="Logging Today — Day Editor Modal" />
+        </div>
+        <div class="shot-card" data-category="modals">
+          <img src="./screenshots/day-editor-feelings.png" alt="Specific Emotions modal popup" data-caption="Specific Emotions Popup" />
+        </div>
+        <div class="shot-card" data-category="modals">
+          <img src="./screenshots/modal-moments.png" alt="Moments and Highlights modal popup" data-caption="Moments &amp; Highlights Popup" />
+        </div>
+        <div class="shot-card" data-category="modals">
+          <img src="./screenshots/goals.png" alt="Goals and milestones page" data-caption="Goals &amp; Milestones" />
+        </div>
       </div>
     </section>
 
@@ -695,25 +565,33 @@
       </div>
 
       <div class="features-grid">
-        <div class="glass-panel feature-card">
+        <div class="feature-item">
           <div class="feature-icon">⏱️</div>
-          <h3>Custom Hour &amp; Goal Trackers</h3>
-          <p>Set total targets, daily pace, expected days, and start date with schedule estimation.</p>
+          <div>
+            <h3>Custom Hour &amp; Goal Trackers</h3>
+            <p>Set total targets, daily pace, expected days, and start date with schedule estimation.</p>
+          </div>
         </div>
-        <div class="glass-panel feature-card">
+        <div class="feature-item">
           <div class="feature-icon">💾</div>
-          <h3>100% Offline-First</h3>
-          <p>Your entries, tasks, goals, and custom logs are stored locally and persist across app updates.</p>
+          <div>
+            <h3>100% Offline-First</h3>
+            <p>Your entries, tasks, goals, and custom logs are stored locally and persist across app updates.</p>
+          </div>
         </div>
-        <div class="glass-panel feature-card">
+        <div class="feature-item">
           <div class="feature-icon">☁️</div>
-          <h3>Optional Cloud Sync</h3>
-          <p>Connect your own Firebase Web config in Settings to sync across devices whenever you're online.</p>
+          <div>
+            <h3>Optional Cloud Sync</h3>
+            <p>Connect your own Firebase Web config in Settings to sync across devices whenever you're online.</p>
+          </div>
         </div>
-        <div class="glass-panel feature-card">
+        <div class="feature-item">
           <div class="feature-icon">🫧</div>
-          <h3>Aero Themes &amp; SFX</h3>
-          <p>Choose wallpapers, Light/Default/Dark glass modes, and optional subtle hover/click sound effects.</p>
+          <div>
+            <h3>Aero Themes &amp; SFX</h3>
+            <p>Choose wallpapers, Light/Default/Dark glass modes, and optional subtle hover/click sound effects.</p>
+          </div>
         </div>
       </div>
     </section>
