@@ -323,19 +323,37 @@
       letter-spacing: -0.01em;
     }
 
-    .shots-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(480px, 1fr));
-      gap: 20px;
+    .shots-carousel {
+      overflow: hidden;
+      width: 100%;
+      position: relative;
+      mask-image: linear-gradient(to right, transparent 0%, #000 3%, #000 97%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 3%, #000 97%, transparent 100%);
     }
 
-    @media (max-width: 540px) {
-      .shots-grid {
-        grid-template-columns: 1fr;
+    .shots-grid {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 18px;
+      width: max-content;
+      animation: marquee-scroll 36s linear infinite;
+    }
+
+    .shots-carousel:hover .shots-grid {
+      animation-play-state: paused;
+    }
+
+    @keyframes marquee-scroll {
+      0% {
+        transform: translateX(0);
+      }
+      100% {
+        transform: translateX(-50%);
       }
     }
 
     .shot-card {
+      flex: 0 0 460px;
       padding: 0;
       border: 1px solid rgba(255, 255, 255, 0.22);
       border-radius: 0;
@@ -344,6 +362,12 @@
       overflow: hidden;
       cursor: zoom-in;
       transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    @media (max-width: 540px) {
+      .shot-card {
+        flex: 0 0 300px;
+      }
     }
 
     .shot-card.hidden {
@@ -541,63 +565,71 @@
 
       <div class="shot-group">
         <h3 class="shot-group-title">Life Grid Views — Week, Month, Season &amp; Year</h3>
-        <div class="shots-grid">
-          <div class="shot-card" data-category="grid">
-            <img src="./screenshots/life-grid-week.png" alt="Life Grid Week view with mock data" data-caption="Life Grid — Week View" />
-          </div>
-          <div class="shot-card" data-category="grid">
-            <img src="./screenshots/life-grid.png?v=2" alt="Life Grid Month view with mock data" data-caption="Life Grid — Month View" />
-          </div>
-          <div class="shot-card" data-category="grid">
-            <img src="./screenshots/life-grid-season.png" alt="Life Grid Season view with mock data" data-caption="Life Grid — Season View" />
-          </div>
-          <div class="shot-card" data-category="grid">
-            <img src="./screenshots/life-grid-year.png" alt="Life Grid Year view with mock data" data-caption="Life Grid — Year View" />
+        <div class="shots-carousel">
+          <div class="shots-grid" style="--speed: 38s;">
+            <div class="shot-card" data-category="grid">
+              <img src="./screenshots/life-grid-week.png" alt="Life Grid Week view with mock data" data-caption="Life Grid — Week View" />
+            </div>
+            <div class="shot-card" data-category="grid">
+              <img src="./screenshots/life-grid.png?v=2" alt="Life Grid Month view with mock data" data-caption="Life Grid — Month View" />
+            </div>
+            <div class="shot-card" data-category="grid">
+              <img src="./screenshots/life-grid-season.png" alt="Life Grid Season view with mock data" data-caption="Life Grid — Season View" />
+            </div>
+            <div class="shot-card" data-category="grid">
+              <img src="./screenshots/life-grid-year.png" alt="Life Grid Year view with mock data" data-caption="Life Grid — Year View" />
+            </div>
           </div>
         </div>
       </div>
 
       <div class="shot-group">
         <h3 class="shot-group-title">Display Themes — Default Aero, Light &amp; Dark</h3>
-        <div class="shots-grid">
-          <div class="shot-card" data-category="themes">
-            <img src="./screenshots/life-grid.png?v=2" alt="Life Tracker Default Aero theme" data-caption="Default Aero Theme" />
-          </div>
-          <div class="shot-card" data-category="themes">
-            <img src="./screenshots/theme-light.png" alt="Life Tracker Light theme" data-caption="Light Theme" />
-          </div>
-          <div class="shot-card" data-category="themes">
-            <img src="./screenshots/theme-dark.png" alt="Life Tracker Dark theme" data-caption="Dark Theme" />
+        <div class="shots-carousel">
+          <div class="shots-grid" style="--speed: 32s;">
+            <div class="shot-card" data-category="themes">
+              <img src="./screenshots/life-grid.png?v=2" alt="Life Tracker Default Aero theme" data-caption="Default Aero Theme" />
+            </div>
+            <div class="shot-card" data-category="themes">
+              <img src="./screenshots/theme-light.png" alt="Life Tracker Light theme" data-caption="Light Theme" />
+            </div>
+            <div class="shot-card" data-category="themes">
+              <img src="./screenshots/theme-dark.png" alt="Life Tracker Dark theme" data-caption="Dark Theme" />
+            </div>
           </div>
         </div>
       </div>
 
       <div class="shot-group">
         <h3 class="shot-group-title">Track, Goals &amp; Dashboard Analytics</h3>
-        <div class="shots-grid">
-          <div class="shot-card" data-category="tabs">
-            <img src="./screenshots/dashboard.png" alt="Dashboard analytics view with mock data" data-caption="Dashboard Analytics" />
-          </div>
-          <div class="shot-card" data-category="tabs">
-            <img src="./screenshots/track-ojt.png" alt="Track tab with custom hour tracker" data-caption="Track — Custom Hour &amp; Goal Trackers" />
-          </div>
-          <div class="shot-card" data-category="tabs">
-            <img src="./screenshots/goals.png" alt="Goals and milestones page" data-caption="Goals &amp; Milestones" />
+        <div class="shots-carousel">
+          <div class="shots-grid" style="--speed: 32s;">
+            <div class="shot-card" data-category="tabs">
+              <img src="./screenshots/dashboard.png" alt="Dashboard analytics view with mock data" data-caption="Dashboard Analytics" />
+            </div>
+            <div class="shot-card" data-category="tabs">
+              <img src="./screenshots/track-ojt.png" alt="Track tab with custom hour tracker" data-caption="Track — Custom Hour &amp; Goal Trackers" />
+            </div>
+            <div class="shot-card" data-category="tabs">
+              <img src="./screenshots/goals.png" alt="Goals and milestones page" data-caption="Goals &amp; Milestones" />
+            </div>
           </div>
         </div>
       </div>
 
       <div class="shot-group">
         <h3 class="shot-group-title">Day Editor &amp; Logging Popups</h3>
-        <div class="shots-grid">
-          <div class="shot-card" data-category="modals">
-            <img src="./screenshots/day-editor-main.png" alt="Logging Today Day Editor modal" data-caption="Logging Today — Day Editor Modal" />
-          </div>
-          <div class="shot-card" data-category="modals">
-            <img src="./screenshots/day-editor-feelings.png" alt="Specific Emotions modal popup" data-caption="Specific Emotions Popup" />
-          </div>
-          <div class="shot-card" data-category="modals">
-            <img src="./screenshots/modal-moments.png" alt="Moments and Highlights modal popup" data-caption="Moments &amp; Highlights Popup" />
+        <div class="shots-carousel">
+          <div class="shots-grid" style="--speed: 32s;">
+            <div class="shot-card" data-category="modals">
+              <img src="./screenshots/day-editor-main.png" alt="Logging Today Day Editor modal" data-caption="Logging Today — Day Editor Modal" />
+            </div>
+            <div class="shot-card" data-category="modals">
+              <img src="./screenshots/day-editor-feelings.png" alt="Specific Emotions modal popup" data-caption="Specific Emotions Popup" />
+            </div>
+            <div class="shot-card" data-category="modals">
+              <img src="./screenshots/modal-moments.png" alt="Moments and Highlights modal popup" data-caption="Moments &amp; Highlights Popup" />
+            </div>
           </div>
         </div>
       </div>
@@ -634,7 +666,15 @@
           </div>
         </div>
         <div class="feature-item">
-          <div class="feature-icon">🫧</div>
+          <div class="feature-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e0f2fe" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="13.5" cy="6.5" r=".5" fill="#e0f2fe"></circle>
+              <circle cx="17.5" cy="10.5" r=".5" fill="#e0f2fe"></circle>
+              <circle cx="8.5" cy="7.5" r=".5" fill="#e0f2fe"></circle>
+              <circle cx="6.5" cy="12.5" r=".5" fill="#e0f2fe"></circle>
+              <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"></path>
+            </svg>
+          </div>
           <div>
             <h3>Aero Themes &amp; SFX</h3>
             <p>Choose wallpapers, Light/Default/Dark glass modes, and optional subtle hover/click sound effects.</p>
@@ -687,6 +727,17 @@ npm run pack:exe</pre>
   </div>
 
   <script>
+    // Duplicate carousel items for seamless infinite 1-row marquee
+    const galleryImgs = Array.from(document.querySelectorAll('.shot-card img, .hero-preview img'));
+    document.querySelectorAll('.shots-grid').forEach((track) => {
+      const originals = Array.from(track.children);
+      originals.forEach((node) => {
+        const clone = node.cloneNode(true);
+        clone.setAttribute('data-clone', 'true');
+        track.appendChild(clone);
+      });
+    });
+
     // Filter gallery
     const filterButtons = document.querySelectorAll('.pill-btn[data-filter]');
     const shotCards = document.querySelectorAll('.shot-card');
@@ -713,7 +764,6 @@ npm run pack:exe</pre>
     const lightbox = document.getElementById('lightbox');
     const lightboxImg = document.getElementById('lightbox-img');
     const lightboxCaption = document.getElementById('lightbox-caption');
-    const galleryImgs = Array.from(document.querySelectorAll('.shot-card img, .hero-preview img'));
     let currentIdx = 0;
 
     function openLightbox(idx) {
@@ -725,8 +775,11 @@ npm run pack:exe</pre>
       lightbox.classList.add('open');
     }
 
-    galleryImgs.forEach((img, idx) => {
-      img.addEventListener('click', () => openLightbox(idx));
+    document.querySelectorAll('.shot-card img, .hero-preview img').forEach((img) => {
+      img.addEventListener('click', () => {
+        const idx = galleryImgs.findIndex((g) => g.src === img.src);
+        openLightbox(idx >= 0 ? idx : 0);
+      });
     });
 
     document.getElementById('lb-prev').addEventListener('click', (e) => {
